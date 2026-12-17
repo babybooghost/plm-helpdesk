@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLM Helpdesk demo</title>
+<meta name="description" content="A demo that looks up Windchill to Syteline transfer errors in a set of documents. Made-up data only.">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; font-display: swap; src: url(inter.woff2) format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; }
+body { font: 18px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: -.011em; color: #0d0f0e; background: #f6f6f3; }
+main { max-width: 760px; margin: 0 auto; padding: clamp(40px, 9vh, 96px) 24px 64px; }
+h1 { font-size: clamp(42px, 9vw, 64px); font-weight: 400; letter-spacing: -.04em; line-height: 1.02; }
+.lede { margin-top: 16px; font-size: 21px; color: #61646b; max-width: 34em; }
+.get { display: inline-block; margin-top: 28px; padding: 15px 32px; border-radius: 999px; background: #0d0f0e; color: #fbfbf9; font-size: 19px; font-weight: 500; text-decoration: none; }
+.get:hover { background: #303236; }
+a { color: #143cab; text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid #1a4fd6; outline-offset: 3px; border-radius: 4px; }
+.get:focus-visible { border-radius: 999px; }
+.small { margin-top: 10px; font-size: 15px; color: #61646b; }
+ol { margin: 40px 0 0; padding: 0; list-style: none; border-top: 1px solid #0d0f0e; counter-reset: n; }
+li { counter-increment: n; display: grid; grid-template-columns: 44px 1fr; padding: 16px 0; border-bottom: 1px solid #dcdcd6; }
+li::before { content: counter(n); font-size: 26px; line-height: 1.05; color: #1a4fd6; }
+video { display: block; width: 100%; margin-top: 44px; border: 1px solid #dcdcd6; border-radius: 6px; background: #f6f6f3; }
+details { margin-top: 28px; border-block: 1px solid #dcdcd6; padding: 12px 0; }
+summary { cursor: pointer; color: #143cab; }
+details p { margin-top: 10px; }
+code { font: 15px ui-monospace, Menlo, Consolas, monospace; background: #fff; border: 1px solid #b4b4ac; border-radius: 5px; padding: 2px 7px; }
+footer { margin-top: 44px; font-size: 14px; color: #61646b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PLM Helpdesk</h1>
+  <p class="lede">Paste a Windchill to Syteline transfer error, and see what the documents say to do about it.</p>
+  <a class="get" href="https://github.com/babybooghost/plm-helpdesk/releases/latest/download/PLM-Helpdesk-Demo-Windows.zip">Download the Windows demo</a>
+  <p class="small">40 MB. Nothing to install. Made-up documents and part numbers only.</p>
+
+  <ol>
+    <li><span>Open the download and choose <b>Extract All</b>, then <b>Extract</b>.</span></li>
+    <li><span>In the new folder, double-click <b>Start PLM Helpdesk</b>.</span></li>
+  </ol>
+
+  <video controls preload="none" poster="poster.jpg" src="walk-through.mp4" aria-label="Walk-through of the helpdesk, silent with captions"></video>
+  <p class="small">A walk-through, under two minutes. No sound.</p>
+
+  <details>
+    <summary>Windows blocked the Start file</summary>
+    <p>Windows can refuse files that came from the internet. Leave that protection on and start it this way instead:</p>
+    <p>In the extracted folder, click the address bar at the top, type <code>cmd</code> and press Enter. In the black window, type <code>runtime\node start.mjs</code> and press Enter.</p>
+  </details>
+
+  <footer>
+    <p>The demo runs on your own computer and sends nothing anywhere. It does not connect to Windchill or Syteline. It comes with Node.js, the program that runs it, unchanged from nodejs.org.</p>
+    <p>A personal project, not affiliated with PTC, Infor or any other company. Product names belong to their owners.</p>
+  </footer>
+</main>
+</body>
+</html>
