@@ -1,0 +1,55 @@
+name: Windows, the installer
+on:
+  push:
+    branches: [windows-test]
+permissions:
+  contents: read
+jobs:
+  use:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2022, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          . ./win.ps1
+          npm init -y | Out-Null; npm i playwright-core@1 --no-audit --no-fund | Out-Null
+          $setup = "$env:USERPROFILE\Downloads\PLM-Helpdesk-Setup.exe"
+          Invoke-WebRequest "https://github.com/babybooghost/plm-helpdesk/releases/download/shape-test/PLM-Helpdesk-Setup-TEST.exe" -OutFile $setup
+          "=== 1. Double-click the one file"
+          $t = Get-Date; $i = Start-Process $setup -PassThru; Start-Sleep 4; Shot "1-installing"; $i.WaitForExit(240000) | Out-Null
+          "installed in $([int]((Get-Date) - $t).TotalSeconds) s, exit code $($i.ExitCode)"
+          while (-not (Port) -and ((Get-Date) - $t).TotalSeconds -lt 300) { Start-Sleep -Milliseconds 300 }; "app answering after $([int]((Get-Date) - $t).TotalSeconds) s"
+          Start-Sleep 4; State "installed"; Shot "2-opened-by-itself"
+          "desktop icon: $(Test-Path $desk) | start menu: $(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\PLM Helpdesk.lnk") | black windows: $(@([W]::All($false) | Where-Object { $_ -match 'cmd|node' -and $_ -notmatch 'runner|hosted' }).Count)"
+          "=== 2. Close it, open it from the desktop icon"
+          CloseApp; State "closed"; $t = Get-Date; Start-Process $desk; while (-not (Port) -and ((Get-Date) - $t).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 200 }; "open in $([math]::Round(((Get-Date) - $t).TotalSeconds, 1)) s"; Start-Sleep 3; State "from the icon"
+          "=== 3. Icon double-clicked three more times"
+          1..3 | ForEach-Object { Start-Process $desk }; Start-Sleep 6; State "four starts"; CloseApp
+          "=== 4. Every screen, link, button and save, inside the installed app"
+          Start-Process $exe -ArgumentList "--remote-debugging-port=9222"; Start-Sleep 10; node app-test.mjs x shots
+          Get-Process | Where-Object { $_.MainWindowTitle -match "v1\.2" } | ForEach-Object { "  Windows opened: $($_.ProcessName) - $($_.MainWindowTitle)"; Stop-Process $_ -Force }
+          State "after use"; Shot "3-after-use"
+          "=== 5. Its inner part is killed while it is open"
+          $inner = (Port | Select-Object -First 1).OwningProcess; Stop-Process -Id $inner -Force; Start-Sleep 8; State "recovered"
+          "=== 6. The PC crashes"
+          Ours | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2; State "killed"; Start-Process $desk; Start-Sleep 10; State "opened again"
+          "=== 7. Installed again over the running app, as an update would be"
+          $i = Start-Process $setup -PassThru; $i.WaitForExit(240000) | Out-Null; Start-Sleep 10; State "updated, exit code $($i.ExitCode)"
+          "=== 8. A person with an accent and a space in their name"
+          CloseApp; $l = $env:LOCALAPPDATA; $env:LOCALAPPDATA = "C:\Users\Public\Zo$([char]235) M$([char]252)ller"; Start-Process $exe; Start-Sleep 10; State "other person"; $env:LOCALAPPDATA = $l; CloseApp
+          "=== 9. Removed"
+          Start-Process $desk; Start-Sleep 8
+          Start-Process "$dir\Uninstall.exe" -ArgumentList "/S"; Start-Sleep 15; "program folder left: $(Test-Path $dir) | desktop icon left: $(Test-Path $desk) | saved cases kept: $(@(Get-ChildItem "$saved\local\cases" -ErrorAction SilentlyContinue).Count) | still running: $((Ours).Count)"
+          "=== 10. Marked as downloaded from the internet"
+          Set-Content -Path $setup -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"; Start-Process explorer.exe $setup; Start-Sleep 12; Shot "4-downloaded-file"; [W]::All($false) | Select-Object -First 6
+          "=== log"; Get-Content "$saved\log.txt"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.os }}", path: shots, if-no-files-found: ignore }
